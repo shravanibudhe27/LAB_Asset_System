@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Assistant Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+
+    <style>
+        :root{
+            --primary:#2563eb;
+            --secondary:#1e293b;
+            --bg:#f8fafc;
+            --card:#ffffff;
+            --text:#0f172a;
+            --muted:#64748b;
+            --border:#e2e8f0;
+
+            --success:#22c55e;
+            --warning:#f59e0b;
+            --danger:#ef4444;
+        }
+
+        *{
+            margin:0;
+            padding:0;
+            box-sizing:border-box;
+            font-family:'Inter',sans-serif;
+        }
+
+        body{
+            background:var(--bg);
+            color:var(--text);
+        }
+
+        .header{
+            background:var(--secondary);
+            color:white;
+            padding:18px 30px;
+            display:flex;
+            justify-content:space-between;
+            align-items:center;
+        }
+
+        .btn{
+            border:none;
+            padding:8px 14px;
+            border-radius:6px;
+            cursor:pointer;
+            font-size:13px;
+        }
+
+        .btn-primary{background:var(--primary); color:white;}
+        .btn-danger{background:var(--danger); color:white;}
+
+        .container{padding:30px;}
+
+        .cards{
+            display:grid;
+            grid-template-columns:repeat(3,1fr);
+            gap:20px;
+            margin-bottom:25px;
+        }
+
+        .card{
+            background:var(--card);
+            padding:20px;
+            border-radius:12px;
+            border:1px solid var(--border);
+        }
+
+        .card h4{color:var(--muted); font-size:13px;}
+        .card p{font-size:22px; font-weight:600; margin-top:8px;}
+
+        .filter-box{
+            background:var(--card);
+            padding:15px;
+            border-radius:12px;
+            margin-bottom:20px;
+            display:flex;
+            gap:10px;
+            border:1px solid var(--border);
+            flex-wrap:wrap;
+        }
+
+        .filter-box input,
+        .filter-box select{
+            padding:8px;
+            border-radius:6px;
+            border:1px solid var(--border);
+        }
+
+        .section{
+            background:var(--card);
+            padding:20px;
+            border-radius:12px;
+            margin-bottom:25px;
+            border:1px solid var(--border);
+        }
+
+        .summary{
+            display:flex;
+            gap:12px;
+            flex-wrap:wrap;
+        }
+
+        .summary-box{
+            background:#eff6ff;
+            color:var(--primary);
+            padding:8px 12px;
+            border-radius:8px;
+            font-size:13px;
+            border:1px solid #dbeafe;
+        }
+
+        table{
+            width:100%;
+            border-collapse:collapse;
+        }
+
+        th{
+            background:#f1f5f9;
+            text-align:left;
+            padding:12px;
+            color:var(--muted);
+            font-size:13px;
+        }
+
+        td{
+            padding:12px;
+            border-bottom:1px solid var(--border);
+        }
+
+        tr:hover{background:#f9fafb;}
+
+        .input{
+            padding:6px 10px;
+            border-radius:6px;
+            border:1px solid var(--border);
+        }
+
+        .btn-submit{
+            background:var(--primary);
+            color:white;
+            border:none;
+            padding:6px 12px;
+            border-radius:6px;
+            cursor:pointer;
+        }
+
+        .badge{
+            padding:4px 10px;
+            border-radius:20px;
+            font-size:12px;
+            font-weight:600;
+        }
+
+        .working{
+            background:#dcfce7;
+            color:#166534;
+        }
+
+        .under-repair{
+            background:#fef3c7;
+            color:#92400e;
+        }
+
+        .toast{
+            position:fixed;
+            top:20px;
+            right:20px;
+            background:var(--success);
+            color:white;
+            padding:12px 18px;
+            border-radius:8px;
+            font-size:14px;
+            display:none;
+            box-shadow:0 8px 20px rgba(0,0,0,0.15);
+            z-index:999;
+        }
+
+        /* ── Notification Bell ── */
+        .notif-wrapper{
+            position:relative;
+            cursor:pointer;
+        }
+
+        .notif-trigger{
+            display:flex;
+            align-items:center;
+            gap:8px;
+            background:rgba(255,255,255,0.10);
+            padding:7px 13px;
+            border-radius:8px;
+            color:white;
+            font-size:13px;
+            font-weight:500;
+            transition:background 0.2s;
+            user-select:none;
+        }
+
+        .notif-trigger:hover{background:rgba(255,255,255,0.18);}
+        .notif-trigger svg{width:17px; height:17px; flex-shrink:0;}
+
+        .notif-badge{
+            background:var(--danger);
+            color:white;
+            font-size:10px;
+            font-weight:700;
+            padding:2px 6px;
+            border-radius:20px;
+            line-height:1.5;
+            min-width:18px;
+            text-align:center;
+        }
+
+        /* ── Notification Panel ── */
+        .notif-panel{
+            display:none;
+            position:absolute;
+            top:calc(100% + 10px);
+            left:0;
+            width:320px;
+            background:white;
+            border-radius:14px;
+            border:1px solid var(--border);
+            box-shadow:0 20px 40px rgba(0,0,0,0.18);
+            overflow:hidden;
+            z-index:1000;
+        }
+
+        .notif-panel-header{
+            padding:14px 16px;
+            display:flex;
+            align-items:center;
+            justify-content:space-between;
+            border-bottom:1px solid var(--border);
+        }
+
+        .notif-panel-header h4{
+            font-size:14px;
+            font-weight:600;
+            color:var(--text);
+        }
+
+        .notif-mark-read{
+            font-size:11px;
+            color:var(--primary);
+            cursor:pointer;
+            font-weight:500;
+        }
+
+        .notif-mark-read:hover{opacity:0.7;}
+
+        .notif-list{
+            max-height:340px;
+            overflow-y:auto;
+        }
+
+        .notif-list::-webkit-scrollbar{width:4px;}
+        .notif-list::-webkit-scrollbar-thumb{background:#e2e8f0; border-radius:4px;}
+
+        .notif-item{
+            display:flex;
+            align-items:flex-start;
+            gap:12px;
+            padding:13px 16px;
+            border-bottom:1px solid #f1f5f9;
+            transition:background 0.15s;
+            cursor:default;
+        }
+
+        .notif-item:hover{background:#fafbfc;}
+        .notif-item.unread{background:#eff6ff;}
+        .notif-item.unread:hover{background:#dbeafe;}
+        .notif-item:last-child{border-bottom:none;}
+
+        .notif-icon{
+            width:36px;
+            height:36px;
+            border-radius:50%;
+            display:flex;
+            align-items:center;
+            justify-content:center;
+            flex-shrink:0;
+            font-size:14px;
+            font-weight:700;
+        }
+
+        .icon-APPROVED{background:#dcfce7; color:#166534;}
+        .icon-REJECTED{background:#fee2e2; color:#991b1b;}
+        .icon-PENDING {background:#eff6ff;  color:#1d4ed8;}
+
+        .notif-body{flex:1; min-width:0;}
+
+        .notif-title{
+            font-size:13px;
+            font-weight:600;
+            margin-bottom:3px;
+        }
+
+        .title-APPROVED{color:#166534;}
+        .title-REJECTED{color:#991b1b;}
+        .title-PENDING {color:#1d4ed8;}
+
+        .notif-msg{
+            font-size:12px;
+            color:var(--muted);
+            line-height:1.5;
+        }
+
+        .notif-dot{
+            width:7px;
+            height:7px;
+            border-radius:50%;
+            background:var(--primary);
+            flex-shrink:0;
+            margin-top:5px;
+        }
+
+        .notif-empty{
+            padding:40px 16px;
+            text-align:center;
+            color:var(--muted);
+            font-size:13px;
+        }
+
+        .notif-empty svg{
+            width:36px;
+            height:36px;
+            margin-bottom:10px;
+            opacity:0.3;
+            display:block;
+            margin-left:auto;
+            margin-right:auto;
+        }
+
+        .notif-footer{
+            padding:10px 16px;
+            text-align:center;
+            border-top:1px solid var(--border);
+            font-size:12px;
+            color:var(--primary);
+            font-weight:500;
+        }
+
+        .notif-footer:hover{background:#f8fafc; cursor:pointer;}
+    </style>
+</head>
+
+<body>
+
+<div class="header">
+    <div style="display:flex; align-items:center; gap:15px;">
+        <h2>Assistant Dashboard</h2>
+
+        <!-- ── Notification Bell ── -->
+        <div class="notif-wrapper" onclick="toggleNotif()">
+            <div class="notif-trigger">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                     stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+                    <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+                </svg>
+                Updates
+                <span class="notif-badge"
+                      th:if="${notifCount > 0}"
+                      th:text="${notifCount}">
+                </span>
+            </div>
+
+            <div class="notif-panel" id="notif-panel" onclick="event.stopPropagation()">
+                <div class="notif-panel-header">
+                    <h4>Recent updates</h4>
+                    <span class="notif-mark-read" onclick="markAllRead()">Mark all as read</span>
+                </div>
+
+                <div class="notif-list" id="notif-list">
+
+                    <!-- Notifications -->
+                    <div th:if="${not #lists.isEmpty(notifications)}">
+
+                        <div th:each="n : ${notifications}"
+                             class="notif-item"
+                             th:classappend="${n['unread']} ? 'unread' : ''">
+
+                            <!-- Icon -->
+                            <div class="notif-icon"
+                                 th:classappend="'icon-' + ${n['type']}">
+
+                                <span th:if="${n['type'] == 'APPROVED'}">✓</span>
+                                <span th:if="${n['type'] == 'REJECTED'}">✕</span>
+                                <span th:if="${n['type'] == 'PENDING'}">⋯</span>
+
+                            </div>
+
+                            <!-- Content -->
+                            <div class="notif-body">
+
+                                <div class="notif-title"
+                                     th:classappend="'title-' + ${n['type']}"
+                                     th:text="${n['title']}">
+                                </div>
+
+                                <div class="notif-msg"
+                                     th:text="${n['message']}">
+                                </div>
+
+                            </div>
+
+                            <!-- unread dot -->
+                            <div class="notif-dot"
+                                 th:if="${n['unread']} == true">
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <!-- Empty -->
+                    <div class="notif-empty" th:if="${#lists.isEmpty(notifications)}">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+                             stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+                            <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+                        </svg>
+                        No new notifications
+                    </div>
+
+                </div>
+
+                <div class="notif-footer" onclick="window.location.href='/assistant/history'">
+                    View all history
+                </div>
+            </div>
+        </div>
+        <!-- ── End Notification Bell ── -->
+    </div>
+
+    <div style="display:flex; gap:10px;">
+        <a href="/assistant/history"><button class="btn btn-primary">History</button></a>
+        <form th:action="@{/logout}" method="post">
+            <button class="btn btn-danger">Logout</button>
+        </form>
+    </div>
+</div>
+
+<div th:if="${success}" class="toast" style="display:block;">
+    <span th:text="${success}"></span>
+</div>
+
+<div th:if="${error}" class="toast" style="background:var(--danger); display:block;">
+    <span th:text="${error}"></span>
+</div>
+
+<div class="container">
+
+    <div class="cards">
+        <div class="card">
+            <h4>Lab</h4>
+            <p th:text="${lab.code}"></p>
+        </div>
+
+        <div class="card">
+            <h4>Incharge</h4>
+            <p th:text="${lab.incharge}"></p>
+        </div>
+
+        <div class="card">
+            <h4>Total Assets</h4>
+            <p th:text="${totalAssets}"></p>
+        </div>
+    </div>
+
+    <form class="filter-box" method="get">
+        <input type="text" name="search" placeholder="Search asset...">
+
+        <select name="type">
+            <option value="">All Types</option>
+            <option value="COMPUTER">Computer</option>
+            <option value="CPU">CPU</option>
+            <option value="MOUSE">Mouse</option>
+            <option value="KEYBOARD">Keyboard</option>
+            <option value="CHAIR">Chair</option>
+        </select>
+
+        <select name="status">
+            <option value="">All Status</option>
+            <option value="WORKING">Working</option>
+            <option value="UNDER_REPAIR">Under Repair</option>
+        </select>
+
+        <button class="btn btn-primary">Apply</button>
+    </form>
+
+    <div class="section">
+        <h3>Asset Summary</h3>
+        <div class="summary">
+            <div class="summary-box" th:each="entry:${typeCount}">
+                <span th:text="${entry.key}"></span> :
+                <b th:text="${entry.value}"></b>
+            </div>
+        </div>
+    </div>
+
+    <div class="section">
+        <h3>Assets Currently Outside This Lab</h3>
+
+        <table>
+            <thead>
+            <tr>
+                <th>Asset Code</th>
+                <th>Current Lab</th>
+                <th>Type</th>
+            </tr>
+            </thead>
+
+            <tbody>
+            <tr th:each="a : ${outsideAssets}">
+                <td th:text="${a.assetCode}"></td>
+                <td th:text="${a.currentLab != null ? a.currentLab.code : 'Unknown'}"></td>
+                <td th:text="${a.assetType}"></td>
+            </tr>
+
+            <tr th:if="${#lists.isEmpty(outsideAssets)}">
+                <td colspan="3">No assets have been sent out from this lab</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="section">
+        <h3>Assets</h3>
+
+        <table>
+            <thead>
+            <tr>
+                <th>Code</th>
+                <th>Type</th>
+                <th>Status</th>
+                <th>Move</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="a:${assets}">
+                <td>
+                    <a th:href="@{/assistant/asset-history/{id}(id=${a.id})}"
+                       style="color: var(--primary); text-decoration: none; font-weight: 600;">
+                        <span th:text="${a.assetCode}"></span>
+                    </a>
+                </td>
+                <td th:text="${a.assetType}"></td>
+
+                <td>
+                    <span th:text="${a.status}"
+                          th:classappend="${a.status == 'WORKING'} ? 'badge working' : 'badge under-repair'">
+                    </span>
+                </td>
+
+                <td>
+                    <form th:action="@{/assistant/move}" method="post">
+                        <input type="hidden" name="assetId" th:value="${a.id}">
+                        <select name="toLabId" class="input">
+                            <option th:each="l:${labs}"
+                                    th:if="${l.id != lab.id}"
+                                    th:value="${l.id}"
+                                    th:text="${l.code}">
+                            </option>
+                        </select>
+                        <input type="text" name="reason" class="input" placeholder="Reason" required>
+                        <button type="submit" class="btn-submit">Request</button>
+                    </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+    function toggleNotif() {
+        const panel = document.getElementById('notif-panel');
+        panel.style.display = panel.style.display === 'block' ? 'none' : 'block';
+    }
+
+    function markAllRead() {
+
+    document.querySelectorAll('.notif-item.unread').forEach(el => {
+        el.classList.remove('unread');
+    });
+
+    document.querySelectorAll('.notif-dot').forEach(el => el.remove());
+
+    const badge = document.querySelector('.notif-badge');
+
+    if (badge) {
+        badge.innerText = "0";      // ✅ RESET NUMBER
+        badge.style.display = "none"; // optional (hide badge)
+    }
+}
+
+    window.addEventListener('click', function(e) {
+        const wrapper = document.querySelector('.notif-wrapper');
+        if (wrapper && !wrapper.contains(e.target)) {
+            document.getElementById('notif-panel').style.display = 'none';
+        }
+    });
+
+    window.onload = function () {
+        const toasts = document.querySelectorAll(".toast");
+        toasts.forEach(toast => {
+            if (toast.innerText.includes("Rejected") || toast.innerText.includes("Error")) {
+                toast.style.background = "var(--danger)";
+            }
+            setTimeout(() => {
+                toast.style.transition = "opacity 0.5s ease";
+                toast.style.opacity = "0";
+                setTimeout(() => toast.style.display = "none", 500);
+            }, 5000);
+        });
+    };
+</script>
+
+</body>
+</html>

@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Asset Movement History</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --primary-glow: rgba(37,99,235,0.15);
+            --secondary: #0d1526;
+            --bg: #f0f4f8;
+            --card: #ffffff;
+            --text: #0f1c2e;
+            --muted: #6b7c93;
+            --border: #dde4ee;
+
+            --success-bg: #d1fae5;
+            --success-text: #065f46;
+
+            --danger-bg: #fee2e2;
+            --danger-text: #7f1d1d;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+        }
+
+        /* NAV */
+        .nav {
+            background: var(--secondary);
+            padding: 0 28px;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            color: white;
+        }
+
+        .nav-title {
+            font-weight: 600;
+            font-size: 15px;
+        }
+
+        .btn {
+            padding: 7px 14px;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            font-size: 13px;
+            text-decoration: none;
+        }
+
+        .btn-back {
+            background: rgba(255,255,255,0.08);
+            color: white;
+        }
+
+        /* WRAPPER */
+        .wrapper {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 28px;
+        }
+
+        /* SECTION CARD */
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            margin-bottom: 24px;
+            overflow: hidden;
+        }
+
+        .card-header {
+            padding: 14px 18px;
+            border-bottom: 1px solid var(--border);
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            text-align: left;
+            font-size: 11px;
+            text-transform: uppercase;
+            color: var(--muted);
+            padding: 12px 16px;
+            background: #f8fafc;
+        }
+
+        td {
+            padding: 12px 16px;
+            font-size: 13.5px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        tr:hover {
+            background: #f8fafc;
+        }
+
+        .asset {
+            font-family: 'DM Mono', monospace;
+            background: #f0f4f8;
+            padding: 3px 8px;
+            border-radius: 6px;
+            border: 1px solid var(--border);
+        }
+
+        .badge {
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .approved {
+            background: var(--success-bg);
+            color: var(--success-text);
+        }
+
+        .deleted {
+            background: var(--danger-bg);
+            color: var(--danger-text);
+        }
+
+        .empty {
+            text-align: center;
+            padding: 40px;
+            color: var(--muted);
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- NAV -->
+<div class="nav">
+    <div class="nav-title">Lab Asset Manager</div>
+    <a href="/assistant/dashboard" class="btn btn-back">← Back</a>
+</div>
+
+<div class="wrapper">
+
+    <!-- MOVEMENTS -->
+    <div class="card">
+        <div class="card-header">Asset Movements</div>
+        <table>
+            <thead>
+            <tr>
+                <th>Asset</th>
+                <th>From</th>
+                <th>To</th>
+                <th>Reason</th>
+                <th>Date</th>
+                <th>Status</th>
+            </tr>
+            </thead>
+
+            <tbody>
+            <tr th:each="r : ${movements}">
+                <td><span class="asset" th:text="${r.asset != null ? r.asset.assetCode : 'N/A'}"></span></td>
+                <td th:text="${r.fromLab != null ? r.fromLab.code : '—'}"></td>
+                <td th:text="${r.toLab != null ? r.toLab.code : '—'}"></td>
+                <td th:text="${r.reason != null ? r.reason : 'N/A'}"></td>
+                <td th:text="${r.movedAt != null ? #temporals.format(r.movedAt,'dd-MM-yyyy HH:mm') : 'N/A'}"></td>
+                <td>
+                    <span class="badge approved" th:text="${r.status}"></span>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- ADDITIONS -->
+    <div class="card">
+        <div class="card-header">Asset Additions</div>
+        <table>
+            <thead>
+            <tr>
+                <th>Asset</th>
+                <th>Date</th>
+            </tr>
+            </thead>
+
+            <tbody>
+            <tr th:each="r : ${additions}">
+                <td><span class="asset" th:text="${r.asset != null ? r.asset.assetCode : 'N/A'}"></span></td>
+                <td th:text="${r.movedAt != null ? #temporals.format(r.movedAt,'dd-MM-yyyy HH:mm') : 'N/A'}"></td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- DELETIONS -->
+    <div class="card">
+        <div class="card-header">Asset Deletions</div>
+        <table>
+            <thead>
+            <tr>
+                <th>Asset</th>
+                <th>Date</th>
+            </tr>
+            </thead>
+
+            <tbody>
+            <tr th:each="r : ${deletions}">
+                <td>
+                    <span class="asset"
+                          th:text="${r.asset != null ? r.asset.assetCode : (r.assetCodeSnapshot != null ? r.assetCodeSnapshot : 'N/A')}">
+                    </span>
+                </td>
+                <td th:text="${r.movedAt != null ? #temporals.format(r.movedAt,'dd-MM-yyyy HH:mm') : 'N/A'}"></td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+</div>
+
+</body>
+</html>

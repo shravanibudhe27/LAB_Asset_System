@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Lab Assets</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Segoe UI', Tahoma, sans-serif; background: #f0f2f5; color: #1a1a1a; font-size: 15px; }
+        .header { background: #1e2d3d; color: #fff; padding: 16px 28px; display: flex; justify-content: space-between; align-items: center; }
+        .header-title { font-size: 20px; font-weight: 500; display: flex; align-items: center; gap: 10px; }
+        .header-title .dot { width: 9px; height: 9px; border-radius: 50%; background: #3b82f6; }
+        .header-actions { display: flex; gap: 8px; }
+        .btn { padding: 8px 16px; border-radius: 6px; border: none; font-size: 14px; font-weight: 500; cursor: pointer; }
+        .btn-back { background: #2d4a6b; color: #b3cde8; }
+        .btn-logout { background: #7f1d1d; color: #fca5a5; }
+        .container { padding: 28px 32px; display: flex; flex-direction: column; gap: 18px; }
+        .card { background: #ffffff; border-radius: 10px; border: 1px solid #e5e7eb; padding: 20px 24px; }
+        .lab-header { display: flex; align-items: center; gap: 16px; }
+        .lab-icon { width: 50px; height: 50px; border-radius: 10px; background: #e6f1fb; display: flex; align-items: center; justify-content: center; font-size: 24px; }
+        .lab-meta h2 { font-size: 19px; font-weight: 500; }
+        .lab-meta p { font-size: 15px; color: #555; margin-top: 3px; }
+        .metrics-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+        .metric { background: #f5f7fa; border-radius: 8px; padding: 16px 18px; }
+        .metric-label { font-size: 13px; color: #666; margin-bottom: 6px; }
+        .metric-value { font-size: 26px; font-weight: 500; }
+        .mv-total { color: #1d4ed8; }
+        .mv-comp { color: #0f766e; }
+        .section-title { font-size: 14px; font-weight: 500; color: #555; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 14px; }
+        .add-form { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+        .add-form input, .add-form select { padding: 9px 12px; border-radius: 6px; border: 1px solid #d1d5db; font-size: 14px; }
+        .btn-add { background: #1d4ed8; color: #fff; padding: 9px 18px; border-radius: 6px; border: none; font-size: 14px; font-weight: 500; cursor: pointer; }
+        .filter-bar { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+        .filter-bar input, .filter-bar select { padding: 9px 12px; border-radius: 6px; border: 1px solid #d1d5db; font-size: 14px; }
+        .btn-filter { background: #f3f4f6; color: #374151; padding: 9px 16px; border-radius: 6px; border: 1px solid #d1d5db; font-size: 14px; cursor: pointer; }
+        .msg-success { background: #f0fdf4; border: 1px solid #86efac; color: #15803d; border-radius: 6px; padding: 12px 16px; font-size: 14px; font-weight: 500; display: flex; align-items: center; gap: 10px; }
+        .msg-error { background: #fef2f2; border: 1px solid #fca5a5; color: #b91c1c; border-radius: 6px; padding: 12px 16px; font-size: 14px; font-weight: 500; display: flex; align-items: center; gap: 10px; }
+        .msg-icon { width: 18px; height: 18px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; flex-shrink: 0; }
+        .msg-success .msg-icon { background: #16a34a; color: #fff; }
+        .msg-error .msg-icon { background: #dc2626; color: #fff; }
+        table { width: 100%; border-collapse: collapse; }
+        th { font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: #6b7280; padding: 13px 16px; border-bottom: 1px solid #e5e7eb; text-align: left; }
+        td { padding: 14px 16px; border-bottom: 1px solid #f3f4f6; font-size: 14px; vertical-align: middle; }
+        tr:last-child td { border-bottom: none; }
+        tr:hover td { background: #f9fafb; }
+        .asset-link { color: #1d4ed8; font-weight: 500; text-decoration: none; font-size: 14px; }
+        .badge { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 20px; font-size: 13px; font-weight: 500; }
+        .badge-working { background: #f0fdf4; color: #15803d; border: 1px solid #86efac; }
+        .badge-repair { background: #fffbeb; color: #b45309; border: 1px solid #fcd34d; }
+        .badge-discarded { background: #fef2f2; color: #b91c1c; border: 1px solid #fca5a5; }
+        .badge-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+        .badge-working .badge-dot { background: #16a34a; }
+        .badge-repair .badge-dot { background: #d97706; }
+        .badge-discarded .badge-dot { background: #dc2626; }
+        .type-badge { display: inline-block; padding: 4px 10px; border-radius: 4px; font-size: 13px; font-weight: 500; }
+        .type-COMPUTER { background: #ede9fe; color: #5b21b6; }
+        .type-CPU { background: #e0f2fe; color: #0369a1; }
+        .type-KEYBOARD { background: #fce7f3; color: #9d174d; }
+        .type-MOUSE { background: #fef3c7; color: #92400e; }
+        .type-CHAIR { background: #d1fae5; color: #065f46; }
+        .move-form { display: flex; gap: 8px; align-items: center; }
+        .move-form select { padding: 7px 10px; border-radius: 5px; border: 1px solid #d1d5db; font-size: 13px; }
+        .btn-move { background: #0f766e; color: #fff; padding: 7px 14px; border-radius: 5px; border: none; font-size: 13px; cursor: pointer; font-weight: 500; }
+        .btn-delete { background: #fef2f2; color: #b91c1c; border: 1px solid #fca5a5; padding: 7px 14px; border-radius: 5px; font-size: 13px; cursor: pointer; font-weight: 500; }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <div class="header-title">
+        <div class="dot"></div>
+        Lab Asset Management — Lab View
+    </div>
+    <div class="header-actions">
+        <a th:href="@{/admin/dashboard}"><button class="btn btn-back">← Back</button></a>
+        <a th:href="@{/logout}"><button class="btn btn-logout">Logout</button></a>
+    </div>
+</div>
+
+<div class="container">
+
+    <!-- Lab Info -->
+    <div class="card">
+        <div class="lab-header">
+            <div class="lab-icon">🔬</div>
+            <div class="lab-meta">
+                <h2>Lab Code: <span th:text="${lab.code}"></span></h2>
+                <p>Incharge: <span th:text="${lab.incharge}"></span></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Metrics -->
+    <div class="metrics-grid">
+        <div class="metric">
+            <div class="metric-label">Total Assets</div>
+            <div class="metric-value mv-total" th:text="${totalAssets}"></div>
+        </div>
+        <div class="metric" th:each="entry : ${assetCountByType}">
+            <div class="metric-label" th:text="${entry.key}"></div>
+            <div class="metric-value mv-comp" th:text="${entry.value}"></div>
+        </div>
+    </div>
+
+    <!-- Messages -->
+    <div th:if="${param.added}" class="msg-success">
+        <span class="msg-icon">✓</span> Asset added successfully
+    </div>
+    <div th:if="${param.exists}" class="msg-error">
+        <span class="msg-icon">✕</span> Asset with this code already exists
+    </div>
+    <div th:if="${param.deleted}" class="msg-success">
+        <span class="msg-icon">✓</span> Asset deleted successfully
+    </div>
+
+    <!-- Add Asset -->
+    <div class="card">
+        <div class="section-title">Add New Asset</div>
+        <form class="add-form" method="post" action="/admin/addAsset">
+            <input type="hidden" name="labId" th:value="${lab.id}">
+            <input type="text" name="assetCode" placeholder="Asset Code" required>
+            <select name="type">
+                <option value="COMPUTER">COMPUTER</option>
+                <option value="CPU">CPU</option>
+                <option value="KEYBOARD">KEYBOARD</option>
+                <option value="MOUSE">MOUSE</option>
+                <option value="CHAIR">CHAIR</option>
+            </select>
+            <button type="submit" class="btn-add">+ Add Asset</button>
+        </form>
+    </div>
+
+    <!-- Filter -->
+    <div class="card">
+        <div class="section-title">Filter Assets</div>
+        <form class="filter-bar" method="get">
+            <input type="text" name="search" placeholder="Search asset code…" th:value="${param.search}">
+            <select name="type">
+                <option value="">All Types</option>
+                <option th:each="t : ${assetTypes}" th:value="${t}" th:text="${t}"></option>
+            </select>
+            <select name="status">
+                <option value="">All Statuses</option>
+                <option value="WORKING">WORKING</option>
+                <option value="UNDER_REPAIR">UNDER REPAIR</option>
+                <option value="DISCARDED">DISCARDED</option>
+            </select>
+            <button type="submit" class="btn-filter">Apply Filter</button>
+        </form>
+    </div>
+
+    <!-- Table -->
+    <div class="card" style="padding: 0; overflow: hidden;">
+        <table>
+            <thead>
+            <tr>
+                <th>Asset Code</th>
+                <th>Type</th>
+                <th>Status</th>
+                <th>Move To Lab</th>
+                <th>Action</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="asset : ${assets}">
+                <td>
+                    <a th:href="@{/admin/history/{id}(id=${asset.id})}" class="asset-link">
+                        <span th:text="${asset.assetCode}"></span>
+                    </a>
+                </td>
+                <td>
+            <span class="type-badge"
+                  th:classappend="'type-' + ${asset.assetType}"
+                  th:text="${asset.assetType}"></span>
+                </td>
+                <td>
+            <span class="badge"
+                  th:classappend="
+                    ${asset.status == 'WORKING'} ? 'badge-working' :
+                    (${asset.status == 'UNDER_REPAIR'} ? 'badge-repair' : 'badge-discarded')">
+              <span class="badge-dot"></span>
+              <span th:text="${asset.status}"></span>
+            </span>
+                </td>
+                <td>
+                    <form class="move-form" th:action="@{/admin/move}" method="post">
+                        <input type="hidden" name="assetId" th:value="${asset.id}">
+                        <select name="toLabId">
+                            <option th:each="l : ${labs}"
+                                    th:if="${l.id != lab.id}"
+                                    th:value="${l.id}"
+                                    th:text="${l.code}"></option>
+                        </select>
+                        <button type="submit" class="btn-move">Move</button>
+                    </form>
+                </td>
+                <td>
+                    <form th:action="@{/admin/deleteAsset}" method="post">
+                        <input type="hidden" name="assetId" th:value="${asset.id}">
+                        <input type="hidden" name="labId" th:value="${lab.id}">
+                        <button type="submit" class="btn-delete">Delete</button>
+                    </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+</div>
+</body>
+</html>
